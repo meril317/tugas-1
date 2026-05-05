@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Form Mahasiswa</title>
+
+<style>
+/* ===== RESET CSS ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ===== BODY ===== */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* biar bisa scroll */
+    padding: 30px;
+    background: linear-gradient(135deg, #b05083, #764ba2);
+}
+
+/* ===== CONTAINER ===== */
+.container {
+    width: 800px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* ===== JUDUL ===== */
+h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+/* ===== GRID FORM ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.full {
+    grid-column: span 2;
+}
+
+/* ===== INPUT ===== */
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    background: rgba(0,0,0,0.6);
+    color: white;
+}
+
+input::placeholder {
+    color: #ccc;
+}
+
+/* ===== BUTTON ===== */
+.btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 8px 16px; /* ukuran normal */
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    width: auto;
+}
+
+.submit {
+    background: #00c853;
+    color: white;
+}
+
+.reset {
+    background: #ff5252;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* ===== SEARCH ===== */
+.search {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+/* ===== TABLE ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+}
+
+th {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.5);
+}
+
+td {
+    padding: 10px;
+}
+
+/* ===== ICON BUTTON ===== */
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.icon-btn img {
+    width: 18px;
+    margin-right: 5px;
+}
+
+/* ===== EMPTY ===== */
+.empty {
+    text-align: center;
+    opacity: 0.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Form Data Mahasiswa</h2>
+
+<form id="formMahasiswa" class="form-grid">
+
+<input type="text" id="nim" placeholder="NIM" required>
+<input type="text" id="nama" placeholder="Nama" required>
+
+<input type="text" id="alamat" placeholder="Alamat" class="full">
+
+<select id="jk" class="full" required>
+    <option value="">Pilih Jenis Kelamin</option>
+    <option value="Pria">Pria</option>
+    <option value="Wanita">Wanita</option>
+</select>
+
+<div class="full" style="display:flex; gap:10px;">
+    <select id="tanggal"></select>
+    <select id="bulan"></select>
+    <select id="tahun"></select>
+</div>
+
+<input type="password" id="password" placeholder="Password" class="full">
+
+<div class="btn-group full">
+    <button type="submit" class="submit" id="btnSubmit">Submit</button>
+    <button type="reset" class="reset">Reset</button>
+</div>
+
+</form>
+
+<hr>
+
+<h2>Data Mahasiswa</h2>
+
+<input type="text" id="searchInput" class="search" placeholder="Cari data...">
+
+<table>
+<thead>
+<tr>
+<th>NIM</th>
+<th>Nama</th>
+<th>Alamat</th>
+<th>JK</th>
+<th>TTL</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr class="empty"><td colspan="6">Belum ada data</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<script>
+let editRow = null;
+
+// tanggal
+for (let i = 1; i <= 31; i++) {
+    tanggal.innerHTML += `<option value="${i}">${i}</option>`;
+}
+
+// bulan
+const bulanList = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+bulanList.forEach((b,i)=>{
+    bulan.innerHTML += `<option value="${i+1}">${b}</option>`;
+});
+
+// tahun
+let now = new Date().getFullYear();
+for (let i = now; i >= 1980; i--) {
+    tahun.innerHTML += `<option value="${i}">${i}</option>`;
+}
+
+// submit / update
+formMahasiswa.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    if (!jk.value) return alert("Pilih jenis kelamin!");
+
+    let ttl = `${tanggal.value}-${bulan.value}-${tahun.value}`;
+
+    if (document.querySelector(".empty")) {
+        tableBody.innerHTML = "";
+    }
+
+    if (editRow) {
+        editRow.children[0].innerText = nim.value;
+        editRow.children[1].innerText = nama.value;
+        editRow.children[2].innerText = alamat.value;
+        editRow.children[3].innerText = jk.value;
+        editRow.children[4].innerText = ttl;
+
+        editRow = null;
+        btnSubmit.innerText = "Submit";
+    } else {
+        let row = `
+        <tr>
+            <td>${nim.value}</td>
+            <td>${nama.value}</td>
+            <td>${alamat.value}</td>
+            <td>${jk.value}</td>
+            <td>${ttl}</td>
+            <td>
+                <button class="icon-btn" onclick="editData(this)">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1159/1159633.png">
+                </button>
+                <button class="icon-btn" onclick="hapusRow(this)">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1214/1214428.png">
+                </button>
+            </td>
+        </tr>
+        `;
+        tableBody.innerHTML += row;
+    }
+
+    this.reset();
+});
+
+// edit
+function editData(btn) {
+    let row = btn.closest("tr");
+    editRow = row;
+
+    nim.value = row.children[0].innerText;
+    nama.value = row.children[1].innerText;
+    alamat.value = row.children[2].innerText;
+    jk.value = row.children[3].innerText;
+
+    let ttl = row.children[4].innerText.split("-");
+    tanggal.value = ttl[0];
+    bulan.value = ttl[1];
+    tahun.value = ttl[2];
+
+    btnSubmit.innerText = "Update";
+}
+
+// hapus
+function hapusRow(btn) {
+    btn.closest("tr").remove();
+
+    if (tableBody.children.length === 0) {
+        tableBody.innerHTML = `<tr class="empty"><td colspan="6">Belum ada data</td></tr>`;
+    }
+}
+
+// search
+searchInput.addEventListener("keyup", function(){
+    let keyword = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tableBody tr");
+
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(keyword) ? "" : "none";
+    });
+});
+</script>
+
+</body>
+</html>
